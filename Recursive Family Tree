@@ -1,0 +1,208 @@
+import json
+family_tree = {} # THIS WILL LOOK LIKE --> dictionary: name -> {"mother": str, "father": str, "children": [str]}
+# f = open("family_tree.json", 'w')
+# json.dump(family_tree, f)
+
+
+def json_to_dict(json_file):
+    family_tree = json.load(json_file)
+    return family_tree
+
+
+NO_PARENT = "DNE"
+
+def create(person_name):
+    if person_name not in family_tree:
+        family_tree[person_name] = {"mother": NO_PARENT, "father": NO_PARENT, "children": []}
+        print(f"{person_name} has been created.")
+    else:
+        print(f"{person_name} already in family tree.")
+
+def set_mother(person_name_child, mother):
+    if person_name_child in family_tree and mother in family_tree:
+        if family_tree[person_name_child]["mother"] == NO_PARENT:
+            family_tree[person_name_child]["mother"] = mother
+            family_tree[mother]["children"].append(person_name_child)
+            print("Set.")
+
+def set_father(person_name_child, father):
+    if person_name_child in family_tree and father in family_tree:
+        if family_tree[person_name_child]["father"] == NO_PARENT:
+            family_tree[person_name_child]["father"] = father
+            family_tree[father]["children"].append(person_name_child)
+        print("Set.")
+
+def is_ancestor(ancestor, person_name):
+    if person_name == ancestor:
+        return [ancestor]
+
+    if ancestor == NO_PARENT:
+        return []
+
+    # recursion(ancestor, person_mothe
+    search_mother = family_tree.get(person_name).get("mother")
+    if search_mother in family_tree:
+        search_mother = family_tree.get(person_name).get("mother")
+
+
+    search_father = family_tree.get(person_name).get("father")
+    if search_father in family_tree:
+        search_father = family_tree.get(person_name).get("father")
+
+    if is_ancestor(ancestor, search_mother):
+        return search_mother + [search_mother]
+    if is_ancestor(ancestor, search_father):
+        return search_father + [search_father]
+
+
+def which_ancestor(ancestor, person_name, level):
+    if family_tree[person_name]["mother"] or family_tree[person_name]["father"] == ancestor:
+        if level == 0:
+            return "This is your Father" if family_tree[person_name]["father"] == ancestor else "This is your Mother"
+        elif level == 1:
+            return "This is your Grandparent"
+        else:
+            return "great" * (level - 1) + "Grandparent"
+
+
+
+
+
+
+
+def is_decendent(decendents, person_name):
+    if person_name == decendents:
+        return [decendents]
+    if decendents["children"] == []:
+        print("no children")
+        return []
+    for child in decendents["children"]:
+        if is_decendent(child, person_name):
+            print(f"{child}, is a decendant.")
+    # search_child = family_tree.get(person_name).get("children")
+
+def which_decendent(decendents, person_name, level):
+    if decendents in family_tree[person_name]["children"]:
+        if level == 0:
+            return "This is the Child"
+        elif level == 1:
+            return "This is the Grandchild"
+        else:
+            return "great" * (level- 1) + "Grandchild"
+    else:
+        print("no children")
+
+def display_person(person_name):
+    if person_name in family_tree:
+        print(f"{person_name}: {family_tree[person_name]["mother"]}, {family_tree[person_name]["father"]}")
+        if family_tree[person_name]["children"] == []:
+              print(f"{person_name} has no children.")
+        else:
+              print(f"{person_name} has children: {family_tree[person_name]["children"]}")
+
+    if person_name not in family_tree:
+        print(f"{person_name} does not exist.")
+
+def display_people():
+    for person_name in family_tree:
+        display_person(person_name)
+
+
+def save(filename):
+    # print("Saving family tree...")   These three prints were just to see basically what was actually happening in this function
+    # print(family_tree)
+    # print(filename)
+    with open(filename, "w") as f:
+        json.dump(family_tree, f)
+        # if person_name not in family_tree:
+        #     print(f"{person_name} does not exist.")
+
+
+
+
+def load(filename):
+    new_family_tree_dict = {}
+    with open(filename, "r") as f:
+        for line in f:
+            person_list = line.strip().split()
+            new_list = person_list[1].split(" ")
+            person_name = new_list[0]
+            father = new_list[2]
+            mother = new_list[1]
+            new_family_tree_dict[person_name] = {"mother":mother,  "father":father, "children":[]}
+
+
+def find_children(person, new_family_tree_dict):
+    for person in new_family_tree_dict:
+        find_children(person, new_family_tree_dict[person]) + new_family_tree_dict[person]["children"]
+
+
+def command_promt():
+    while True:
+        command = input(">> ").lower()
+        command_cleaned = command.strip().split()
+        if len(command_cleaned) >= 1:
+            cmd = command_cleaned[0]
+
+            if len(command_cleaned) == 2:
+                if cmd == "create":
+                    create(command_cleaned[1])
+                if cmd == "display-person":
+                    display_person(command_cleaned[1])
+                elif cmd == "save":
+                    # print(command_cleaned) This was to test if the save was being tested which it wasnt, but now it is
+                    save(command_cleaned[1])
+                elif cmd == "load":
+                    load(command_cleaned[1])
+
+            if len(command_cleaned) == 3:
+                if cmd == "set-mother":
+                    set_mother(command_cleaned[1], command_cleaned[2])
+                elif cmd == "set-father":
+                    set_father(command_cleaned[1], command_cleaned[2])
+                elif cmd == "is-ancestor":
+                    is_ancestor(command_cleaned[1], command_cleaned[2])
+                elif cmd == "is-decendent":
+                    is_decendent(command_cleaned[1], command_cleaned[2])
+
+            if len(command_cleaned) == 1:
+                # print("k") This was to test if this if was being tested, which it wasnt before but it is now
+                if cmd == "display-people":
+                    display_people()
+
+                elif cmd == "exit":
+                    return
+                else:
+                    print("Invalid.")
+        else:
+            print("Invalid command, Try again.")
+
+
+
+
+
+
+
+
+#
+# def is_ancestor(ancestor,person_name):
+#     path = []
+#     path_counter = 0
+#     if person_name == ancestor:
+#         return [ancestor]
+#     for mother in family_tree[person_name]["mother"]:
+#         path = path + is_ancestor(ancestor,mother)
+#
+#     for father in family_tree[person_name]["father"]:
+#         path = path + is_ancestor(father,person_name)
+#
+#     while len(path) > 0:
+#         path_counter = 1 + path.split(' ')
+#
+
+
+
+if __name__ == "__main__":
+
+   command_promt()
+
